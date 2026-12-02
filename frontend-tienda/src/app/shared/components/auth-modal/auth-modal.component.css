@@ -47,6 +47,23 @@
   margin: 18px 0;
 }
 
+.session-expired-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #FFF4D6;
+  border: 1.5px solid var(--charcoal);
+  color: var(--charcoal);
+  font-size: 0.84rem;
+  margin-bottom: 14px;
+}
+
+.session-expired-banner strong {
+  font-weight: 800;
+}
+
 .inline-alert {
   display: flex;
   align-items: center;

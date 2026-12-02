@@ -460,9 +460,74 @@
 }
 
 .skeleton-card {
-  height: 310px;
-  background: linear-gradient(90deg, #F0EEE9 25%, #FAF9F6 50%, #F0EEE9 75%);
-  border-color: var(--border-subtle);
+  pointer-events: none;
+  border-color: #ECE9E2;
+}
+
+.shimmer {
+  background: linear-gradient(90deg, #EFECE6 25%, #F8F6F2 50%, #EFECE6 75%);
+  background-size: 200% 100%;
+  animation: skShimmer 1.35s ease-in-out infinite;
+}
+
+@keyframes skShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.sk-media {
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+}
+
+.sk-body {
+  padding: 0 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.sk-line {
+  height: 12px;
+  border-radius: 9999px;
+}
+
+.sk-title {
+  height: 16px;
+  width: 72%;
+}
+
+.sk-desc {
+  width: 95%;
+}
+
+.sk-desc.short {
+  width: 58%;
+}
+
+.sk-footer {
+  padding: 2px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sk-price {
+  height: 18px;
+  width: 48%;
+}
+
+.sk-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  flex-shrink: 0;
 }
 
 @media (max-width: 960px) {
