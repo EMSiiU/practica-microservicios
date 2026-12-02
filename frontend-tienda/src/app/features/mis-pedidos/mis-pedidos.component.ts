@@ -74,7 +74,12 @@ export class MisPedidosComponent implements OnInit {
     const uid = usuarioId ?? this.auth.user()?.id;
     if (!uid) return;
 
-    this.loading.set(true);
+    const cached = this.pedidosService.getCachedPedidosUsuario(uid);
+    if (cached) {
+      this.pedidos.set(cached);
+    } else {
+      this.loading.set(true);
+    }
     this.pedidosService.getPedidosUsuario(uid).subscribe({
       next: (list) => {
         this.pedidos.set(list);

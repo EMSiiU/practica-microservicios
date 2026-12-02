@@ -4,6 +4,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { environment } from '../environments/environment';
 import { AuthService } from './core/services/auth.service';
 import { CarritoService } from './core/services/carrito.service';
+import { PrefetchService } from './core/services/prefetch.service';
 import { SearchService } from './core/services/search.service';
 import { ToastService } from './core/services/toast.service';
 import { AuthModalComponent } from './shared/components/auth-modal/auth-modal.component';
@@ -18,6 +19,7 @@ import { AuthModalComponent } from './shared/components/auth-modal/auth-modal.co
 export class AppComponent {
   readonly auth = inject(AuthService);
   readonly carrito = inject(CarritoService);
+  readonly prefetch = inject(PrefetchService);
   readonly search = inject(SearchService);
   readonly toast = inject(ToastService);
   private readonly router = inject(Router);

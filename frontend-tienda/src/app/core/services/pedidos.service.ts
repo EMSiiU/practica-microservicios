@@ -1,6 +1,6 @@
 import { Injectable, effect, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map, throwError } from 'rxjs';
+import { Observable, map, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { MockStoreService } from '../mocks/mock-store.service';
 import {
@@ -26,13 +26,26 @@ export class PedidosService {
   readonly pedidoActivo = signal<Pedido | null>(null);
   readonly pending202 = signal(false);
 
+  private readonly _pedidosCache = signal<{
+    userId: number;
+    items: Pedido[];
+    fetchedAt: number;
+  } | null>(null);
+
   constructor() {
     effect(() => {
       if (!this.auth.user()) {
         this.pedidoActivo.set(null);
         this.pending202.set(false);
+        this._pedidosCache.set(null);
       }
     });
+  }
+
+  getCachedPedidosUsuario(usuarioId: number): Pedido[] | null {
+    const entry = this._pedidosCache();
+    if (!entry || entry.userId !== usuarioId) return null;
+    return entry.items;
   }
 
   setPedidoActivo(pedido: Pedido | null): void {
@@ -54,10 +67,11 @@ export class PedidosService {
       }));
     }
 
-    if (environment.useMocks) {
-      return this.mockStore.crearPedido(uid, payload);
-    }
-    return this.http.post<Pedido>(`${environment.apiUrls.pedidos}/api/pedidos`, payload);
+    const req$ = environment.useMocks
+      ? this.mockStore.crearPedido(uid, payload)
+      : this.http.post<Pedido>(`${environment.apiUrls.pedidos}/api/pedidos`, payload);
+
+    return req$.pipe(tap(() => this._pedidosCache.set(null)));
   }
 
   pagarPedido(
@@ -66,7 +80,9 @@ export class PedidosService {
     simularRespuesta202 = false
   ): Observable<PagarPedidoResponse> {
     if (environment.useMocks) {
-      return this.mockStore.pagarPedido(pedidoId, resultadoSimulado, simularRespuesta202);
+      return this.mockStore
+        .pagarPedido(pedidoId, resultadoSimulado, simularRespuesta202)
+        .pipe(tap(() => this._pedidosCache.set(null)));
     }
 
     const body: PagarPedidoRequest = { resultado_simulado: resultadoSimulado };
@@ -78,16 +94,20 @@ export class PedidosService {
         map((resp) => ({
           status: resp.status === 202 ? (202 as const) : (200 as const),
           body: resp.body as Pedido,
-        }))
+        })),
+        tap(() => this._pedidosCache.set(null))
       );
   }
 
   getPedidosUsuario(usuarioId: number): Observable<Pedido[]> {
-    if (environment.useMocks) {
-      return this.mockStore.getPedidosUsuario(usuarioId);
-    }
-    return this.http.get<Pedido[]>(
-      `${environment.apiUrls.pedidos}/api/pedidos/usuario/${usuarioId}`
+    const req$ = environment.useMocks
+      ? this.mockStore.getPedidosUsuario(usuarioId)
+      : this.http.get<Pedido[]>(
+          `${environment.apiUrls.pedidos}/api/pedidos/usuario/${usuarioId}`
+        );
+
+    return req$.pipe(
+      tap((items) => this._pedidosCache.set({ userId: usuarioId, items, fetchedAt: Date.now() }))
     );
   }
 
@@ -96,9 +116,8 @@ export class PedidosService {
   }
 
   actualizarEstado(pedidoId: number, estado: EstadoPedido): Observable<Pedido> {
-    return this.http.patch<Pedido>(
-      `${environment.apiUrls.pedidos}/api/pedidos/${pedidoId}/estado`,
-      { estado }
-    );
+    return this.http
+      .patch<Pedido>(`${environment.apiUrls.pedidos}/api/pedidos/${pedidoId}/estado`, { estado })
+      .pipe(tap(() => this._pedidosCache.set(null)));
   }
 }

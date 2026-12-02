@@ -92,8 +92,19 @@
 
     @if (loading()) {
       <div class="products-grid">
-        @for (skeleton of [1, 2, 3, 4, 5, 6]; track skeleton) {
-          <div class="product-card skeleton-card"></div>
+        @for (skeleton of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track skeleton) {
+          <div class="product-card skeleton-card" aria-hidden="true">
+            <div class="sk-media shimmer"></div>
+            <div class="sk-body">
+              <div class="sk-line sk-title shimmer"></div>
+              <div class="sk-line sk-desc shimmer"></div>
+              <div class="sk-line sk-desc short shimmer"></div>
+            </div>
+            <div class="sk-footer">
+              <div class="sk-line sk-price shimmer"></div>
+              <div class="sk-btn shimmer"></div>
+            </div>
+          </div>
         }
       </div>
     } @else if (sortedItems().length === 0) {

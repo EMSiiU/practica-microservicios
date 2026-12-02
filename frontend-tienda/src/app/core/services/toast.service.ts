@@ -49,6 +49,16 @@ export class ToastService {
   showApiError(err: unknown, fallbackMessage = 'Ocurrió un error al procesar la solicitud.'): void {
     const apiErr = this.extractApiError(err);
     const code = apiErr?.codigo;
+    if (
+      code === 'SESION_EXPIRADA' ||
+      code === 'TOKEN_INVALIDO' ||
+      code === 'TOKEN_EXPIRADO' ||
+      (err instanceof HttpErrorResponse &&
+        err.status === 401 &&
+        !err.url?.includes('/api/usuarios/login'))
+    ) {
+      return;
+    }
     const knownTitle =
       code && code in CONTRACT_TITLES
         ? CONTRACT_TITLES[code as CodigoErrorContrato]

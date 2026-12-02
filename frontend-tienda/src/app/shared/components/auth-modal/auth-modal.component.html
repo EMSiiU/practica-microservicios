@@ -27,6 +27,13 @@
       </button>
     </div>
 
+    @if (auth.sessionExpired()) {
+      <div class="session-expired-banner" role="alert">
+        <strong>Tu sesión ha expirado</strong>
+        <span>Por seguridad, vuelve a iniciar sesión para continuar usando tu cuenta.</span>
+      </div>
+    }
+
     @if (errorMessage()) {
       <div class="inline-alert">
         @if (errorCode()) {

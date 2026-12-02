@@ -15,8 +15,8 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly mockStore = inject(MockStoreService);
 
-  private readonly _token = signal<string | null>(localStorage.getItem(TOKEN_STORAGE_KEY));
-  private readonly _user = signal<Usuario | null>(this.readStoredUser());
+  private readonly _token = signal<string | null>(null);
+  private readonly _user = signal<Usuario | null>(null);
 
   readonly token = this._token.asReadonly();
   readonly user = this._user.asReadonly();
@@ -24,6 +24,21 @@ export class AuthService {
 
   readonly modalOpen = signal(false);
   readonly modalTab = signal<AuthTab>('login');
+  readonly sessionExpired = signal(false);
+
+  constructor() {
+    const storedToken = localStorage.getItem(TOKEN_STORAGE_KEY);
+    const storedUser = this.readStoredUser();
+
+    if (storedToken && storedUser) {
+      if (this.isTokenExpired(storedToken)) {
+        this.handleSessionExpired();
+      } else {
+        this._token.set(storedToken);
+        this._user.set(storedUser);
+      }
+    }
+  }
 
   private readStoredUser(): Usuario | null {
     const raw = localStorage.getItem(USER_STORAGE_KEY);
@@ -37,6 +52,26 @@ export class AuthService {
     }
   }
 
+  isTokenExpired(token: string): boolean {
+    try {
+      const parts = token.split('.');
+      if (parts.length !== 3) return true;
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+      const payload = JSON.parse(atob(padded)) as { exp?: number };
+      if (typeof payload.exp !== 'number') return false;
+      return payload.exp * 1000 <= Date.now();
+    } catch {
+      return true;
+    }
+  }
+
+  handleSessionExpired(): void {
+    this.logout();
+    this.sessionExpired.set(true);
+    this.openModal('login');
+  }
+
   openModal(tab: AuthTab = 'login'): void {
     this.modalTab.set(tab);
     this.modalOpen.set(true);
@@ -44,6 +79,7 @@ export class AuthService {
 
   closeModal(): void {
     this.modalOpen.set(false);
+    this.sessionExpired.set(false);
   }
 
   login(payload: LoginRequest): Observable<LoginResponse> {
@@ -57,6 +93,7 @@ export class AuthService {
         localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(res.usuario));
         this._token.set(res.token);
         this._user.set(res.usuario);
+        this.sessionExpired.set(false);
         this.closeModal();
       })
     );
